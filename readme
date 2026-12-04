@@ -1,0 +1,159 @@
+# Trainee API — Gestión de Aprendices (`T1_FastAPI`)
+
+API REST sencilla para registrar, consultar, editar y eliminar datos de aprendices (*trainees*). Implementa un CRUD completo sobre MongoDB Atlas y está desplegada en Render.
+
+**Autor:** Jacobo Paniagua
+
+🔗 **Proyecto en línea:** https://t1-fastapi-furp.onrender.com
+📖 **Documentación interactiva (Swagger):** https://t1-fastapi-furp.onrender.com/docs
+
+> **Nota:** el servicio corre en el plan gratuito de Render. Tras 15 minutos sin uso se suspende, y la primera petición puede tardar cerca de un minuto en responder.
+
+---
+
+## Tecnologías y librerías
+
+| Capa | Tecnología |
+|---|---|
+| API | Python 3.12+, FastAPI, Uvicorn |
+| Base de datos | MongoDB Atlas, PyMongo |
+| Validación | Pydantic (`email-validator`) |
+| Despliegue | Render |
+
+---
+
+## Estructura del proyecto
+
+```text
+T1_FastAPI/
+├── src/
+│   ├── models/
+│   │   ├── database.py         # Conexión a MongoDB Atlas
+│   │   └── model.py            # Esquemas Pydantic (TraineeModel, TraineeUpdateModel)
+│   ├── templates/
+│   │   └── controllers.py      # Lógica CRUD sobre la colección
+│   └── views/
+│       ├── main.py             # Endpoints REST (app FastAPI)
+│       └── view.py             # URL base de la API desplegada
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## Modelo de datos
+
+Cada aprendiz se guarda en la colección `trainee` de la base de datos `dataap`.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `type_document` | `str` | Tipo de documento (CC, TI, CE, etc.) |
+| `document` | `str` | Número de documento |
+| `name` | `str` | Nombres |
+| `lastname` | `str` | Apellidos |
+| `program` | `str` | Programa de formación |
+| `record_number` | `int` | Número de ficha |
+
+Al editar un aprendiz (`PUT`), todos los campos son opcionales y solo se actualizan los que se envían. El campo `document` no es editable.
+
+---
+
+## Endpoints de la API
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/` | Mensaje de bienvenida |
+| `POST` | `/trainees/` | Registrar un nuevo aprendiz |
+| `GET` | `/trainees/` | Obtener la lista de aprendices |
+| `GET` | `/trainees/{id}` | Obtener un aprendiz por su ID |
+| `PUT` | `/trainees/{id}` | Editar un aprendiz por su ID |
+| `DELETE` | `/trainees/{id}` | Eliminar un aprendiz por su ID |
+
+### Ejemplo: registrar un aprendiz
+
+`POST /trainees/`
+
+```json
+{
+  "type_document": "CC",
+  "document": "1234567890",
+  "name": "Ana",
+  "lastname": "Gómez",
+  "program": "Análisis y Desarrollo de Software",
+  "record_number": 2900001
+}
+```
+
+Respuesta (`201 Created`):
+
+```json
+{
+  "id": "6650f1c2a1b2c3d4e5f6a7b8",
+  "type_document": "CC",
+  "document": "1234567890",
+  "name": "Ana",
+  "lastname": "Gómez",
+  "program": "Análisis y Desarrollo de Software",
+  "record_number": 2900001
+}
+```
+
+### Códigos de respuesta
+
+| Código | Significado |
+|---|---|
+| `200` | Operación exitosa |
+| `201` | Aprendiz creado |
+| `404` | Aprendiz no encontrado |
+| `422` | Datos inválidos en la petición |
+
+---
+
+## Instalación y ejecución local
+
+### 1. Crear y activar el entorno virtual
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1      # en Mac/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+### 2. Configurar la variable de entorno
+
+La conexión a MongoDB se lee de la variable `MONGO_URI`. No escribas tus credenciales dentro del código.
+
+```powershell
+$env:MONGO_URI="mongodb+srv://USUARIO:CLAVE@tu-cluster.mongodb.net/?appName=Cluster0"
+```
+
+En Mac/Linux: `export MONGO_URI="mongodb+srv://..."`
+
+### 3. Iniciar la API
+
+```powershell
+python -m uvicorn src.views.main:app --reload
+```
+
+Disponible en `http://127.0.0.1:8000` (Swagger en `http://127.0.0.1:8000/docs`).
+
+---
+
+## Despliegue en Render
+
+1. Crear un **Web Service** en [render.com](https://render.com) conectado al repositorio.
+2. Configuración:
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn src.views.main:app --host 0.0.0.0 --port $PORT`
+3. Variables de entorno:
+   - `MONGO_URI`: dirección de conexión a MongoDB Atlas
+   - `PYTHON_VERSION`: `3.12.8`
+4. En MongoDB Atlas, permitir el acceso desde Render en **Network Access** (`0.0.0.0/0`).
+
+---
+
+## Autor
+
+**Jacobo Paniagua**
+
+&copy; 2026 Jacobo Paniagua. Todos los derechos reservados.
